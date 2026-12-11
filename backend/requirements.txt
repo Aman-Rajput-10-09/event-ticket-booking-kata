@@ -1,0 +1,22 @@
+# Web Framework & ASGI Server
+fastapi
+uvicorn[standard]
+
+# Database, Async Driver & Migrations
+sqlalchemy[asyncio]
+asyncpg
+alembic
+
+# Validation & Configuration
+pydantic[email]
+pydantic-settings
+
+# Authentication & Password Hashing
+pyjwt
+pwdlib[argon2]
+
+# Testing & Coverage
+pytest
+pytest-asyncio
+httpx
+pytest-cov
