@@ -22,19 +22,19 @@
 ## Phase 1: Authentication & Role-Based Access Control (User Domain)
 
 ### 1.1 Domain & Application Layer (TDD: Unit Tests First)
-- [ ] Define `User` domain entity (`id`, `email`, `full_name`, `hashed_password`, `role`: `user` | `admin`, `created_at`) and domain exceptions (`DuplicateEmailError`, `InvalidCredentialsError`)
-- [ ] Define ports/interfaces: `IUserRepository`, `IPasswordHasher`, `ITokenService`
-- [ ] **Red → Green → Refactor:** `RegisterUser` use case
-  - [ ] Reject duplicate email (`DuplicateEmailError`)
-  - [ ] Hash password via `IPasswordHasher` (never store plaintext)
-  - [ ] Force default role `user` (prevent privilege escalation via registration payload)
-- [ ] **Red → Green → Refactor:** `LoginUser` use case
-  - [ ] Reject unknown email or wrong password with uniform `InvalidCredentialsError`
-  - [ ] Issue JWT containing `sub` (user ID) and `role`
+- [x] Define `User` domain entity (`id`, `email`, `full_name`, `hashed_password`, `role`: `user` | `admin`, `created_at`) and domain exceptions (`DuplicateEmailError`, `InvalidCredentialsError`)
+- [x] Define ports/interfaces: `IUserRepository`, `IPasswordHasher`, `ITokenService`
+- [x] **Red → Green → Refactor:** `RegisterUser` use case
+  - [x] Reject duplicate email (`DuplicateEmailError`)
+  - [x] Hash password via `IPasswordHasher` (never store plaintext)
+  - [x] Force default role `user` (prevent privilege escalation via registration payload)
+- [x] **Red → Green → Refactor:** `LoginUser` use case
+  - [x] Reject unknown email or wrong password with uniform `InvalidCredentialsError`
+  - [x] Issue JWT containing `sub` (user ID) and `role`
 
 ### 1.2 Infrastructure & Presentation Layer (TDD: Integration Tests First)
-- [ ] Create `UserModel` (SQLAlchemy) and generate + apply Alembic migration
-- [ ] Implement `PostgresUserRepository`, `Argon2PasswordHasher`, and `JWTTokenService`
+- [x] Create `UserModel` (SQLAlchemy) and generate + apply Alembic migration
+- [ ] Implement `PostgresUserRepository`, `Argon2PasswordHasher` *(done)*, and `JWTTokenService`
 - [ ] Implement FastAPI auth dependencies: `get_current_user` (`401` on missing/malformed/expired/unknown-user token) and `require_admin` (`403` on non-admin)
 - [ ] **Red → Green → Refactor:** `POST /api/auth/register` & `POST /api/auth/login`
   - [ ] Edge cases: invalid email format (`422`), empty/short password (`422`), duplicate email (`409`), wrong password (`401`), password excluded from all API responses
