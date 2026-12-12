@@ -1,8 +1,10 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from uuid import uuid4
 
 from app.application.ports.password_hasher import IPasswordHasher
 from app.application.ports.user_repository import IUserRepository
-from app.domain.entities.user import User
+from app.domain.exceptions.auth import DuplicateEmailError
+from app.domain.entities.user import User, UserRole
 
 
 @dataclass(frozen=True, slots=True)
@@ -11,7 +13,7 @@ class RegisterUserInput:
 
     email: str
     full_name: str
-    password: str
+    password: str = field(repr=False)
 
 
 class RegisterUser:
@@ -27,4 +29,25 @@ class RegisterUser:
 
     async def execute(self, data: RegisterUserInput) -> User:
         """Register a new user with the default 'user' role."""
-        raise NotImplementedError
+
+        email = data.email.strip().lower()
+        full_name = data.full_name.strip()
+
+        existing_user = await self._user_repository.get_by_email(email)
+
+        if existing_user is not None:
+            raise DuplicateEmailError()
+
+        hashed_password = self._password_hasher.hash(data.password)
+
+        user = User(
+            id=uuid4(),
+            email=email,
+            full_name=full_name,
+            hashed_password=hashed_password,
+            role=UserRole.USER,
+        )
+
+        created_user = await self._user_repository.create(user)
+
+        return created_user
