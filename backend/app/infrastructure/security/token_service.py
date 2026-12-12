@@ -1,12 +1,17 @@
+from datetime import datetime, timedelta, timezone
 from uuid import UUID
+
+import jwt
+from jwt import InvalidTokenError
 
 from app.application.ports.token_service import ITokenService, TokenPayload
 from app.core.config import settings
 from app.domain.entities.user import UserRole
+from app.domain.exceptions.auth import InvalidCredentialsError
 
 
 class JWTTokenService(ITokenService):
-    """JWT access token service backed by PyJWT."""
+    """JWT implementation of the token service port."""
 
     def __init__(
         self,
@@ -18,10 +23,39 @@ class JWTTokenService(ITokenService):
         self._algorithm = algorithm
         self._expire_minutes = expire_minutes
 
-    def create_access_token(self, user_id: UUID, role: UserRole) -> str:
-        """Create a signed JWT access token for the given user and role."""
-        raise NotImplementedError
+    def create_access_token(
+        self,
+        user_id: UUID,
+        role: UserRole,
+    ) -> str:
+        now = datetime.now(timezone.utc)
+
+        payload = {
+            "sub": str(user_id),
+            "role": role.value,
+            "iat": now,
+            "exp": now + timedelta(minutes=self._expire_minutes),
+        }
+
+        return jwt.encode(
+            payload,
+            self._secret_key,
+            algorithm=self._algorithm,
+        )
 
     def decode_access_token(self, token: str) -> TokenPayload:
-        """Decode and validate a JWT access token, returning its payload."""
-        raise NotImplementedError
+        try:
+            payload = jwt.decode(
+                token,
+                self._secret_key,
+                algorithms=[self._algorithm],
+                options={"require": ["sub", "role", "iat", "exp"]},
+            )
+
+            return TokenPayload(
+                user_id=UUID(payload["sub"]),
+                role=UserRole(payload["role"]),
+            )
+
+        except (InvalidTokenError, KeyError, ValueError, TypeError) as exc:
+            raise InvalidCredentialsError() from exc
