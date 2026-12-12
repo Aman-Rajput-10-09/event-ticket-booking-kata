@@ -13,9 +13,9 @@
 - [x] Create Clean Architecture backend skeleton (`domain`, `application`, `infrastructure`, `presentation`, `tests/{unit,integration}`)
 - [x] Configure `requirements.txt`, `pyproject.toml`, `.env.example`, `.gitignore`, and `docker-compose.yml`
 - [x] Create `backend/.venv`, install dependencies, and initialize async Alembic (`alembic/env.py` wired to `settings.DATABASE_URL` and `Base.metadata`)
-- [ ] Start PostgreSQL via `docker compose up -d`, create `event_booking_test` database, and verify `alembic current`
-- [ ] Configure shared test fixtures in `backend/tests/conftest.py` (test DB session rollback/cleanup, `AsyncClient`, clock/auth helpers)
-- [ ] Commit Phase 0 baseline setup
+- [x] Start PostgreSQL via `docker compose up -d`, create `event_booking_test` database, and verify `alembic current`
+- [x] Configure shared test fixtures in `backend/tests/conftest.py` (test DB session rollback/cleanup, `AsyncClient`, clock/auth helpers)
+- [x] Commit Phase 0 baseline setup
 
 ---
 
