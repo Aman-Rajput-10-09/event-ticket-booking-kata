@@ -330,3 +330,18 @@ async def test_admin_route_returns_200_for_admin_user(
     )
     assert response.status_code == 200
     assert response.json()["role"] == "admin"
+
+
+@pytest.mark.asyncio
+async def test_cors_allows_frontend_origin(async_client: AsyncClient) -> None:
+    response = await async_client.options(
+        LOGIN_URL,
+        headers={
+            "Origin": "http://localhost:5173",
+            "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Headers": "Authorization, Content-Type",
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.headers["access-control-allow-origin"] == "http://localhost:5173"

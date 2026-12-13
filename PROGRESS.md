@@ -107,10 +107,10 @@
 ## Phase 4: Frontend SPA (React + Vite + Tailwind CSS)
 
 ### 4.1 Frontend Setup & Core Shell
-- [ ] Initialize `frontend/` with Vite (React + JavaScript) and Tailwind CSS
-- [ ] Configure `react-router-dom`, `AuthContext` (JWT persistence + role decoding), and centralized `fetch` API client (auto-attaches `Authorization: Bearer <token>`, handles `401` logout)
-- [ ] Configure CORS in FastAPI (`backend/app/main.py`) for the frontend origin
-- [ ] Build responsive Navbar & ProtectedRoute / AdminRoute wrappers
+- [x] Initialize `frontend/` with Vite (React + JavaScript) and Tailwind CSS
+- [x] Configure `react-router-dom`, `AuthContext` (JWT persistence + role decoding), and centralized `fetch` API client (auto-attaches `Authorization: Bearer <token>`, handles `401` logout)
+- [x] Configure CORS in FastAPI (`backend/app/main.py`) for the frontend origin
+- [x] Build responsive Navbar & ProtectedRoute / AdminRoute wrappers
 
 ### 4.2 User & Admin Pages (with Vitest + React Testing Library)
 - [ ] **Auth Pages:** Registration & Login forms with client validation and API error banners
