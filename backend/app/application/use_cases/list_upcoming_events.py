@@ -14,6 +14,6 @@ class ListUpcomingEvents:
         self._event_repository = event_repository
         self._clock = clock
 
+    
     async def execute(self) -> list[Event]:
-        """Return all events scheduled after the current UTC time."""
-        raise NotImplementedError
+        return await self._event_repository.list_upcoming(self._clock.now())
