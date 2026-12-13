@@ -1,11 +1,28 @@
 import { useCallback, useEffect, useState } from 'react'
 import {
+  Calendar,
+  MapPin,
+  Pencil,
+  Plus,
+  PlusCircle,
+  ShieldCheck,
+  Trash2,
+  Users,
+  X,
+} from 'lucide-react'
+import {
   addEventSeats,
   createEvent,
   deleteEvent,
   searchEvents,
   updateEvent,
 } from '../api/client'
+import { Alert } from '../components/ui/Alert'
+import { Badge } from '../components/ui/Badge'
+import { Button } from '../components/ui/Button'
+import { Card, CardHeader } from '../components/ui/Card'
+import { EmptyState } from '../components/ui/EmptyState'
+import { FormField, inputBaseClass } from '../components/ui/FormField'
 
 const EMPTY_EVENT_FORM = {
   event_code: '',
@@ -173,105 +190,98 @@ export function AdminPage() {
 
   return (
     <div className="space-y-6">
-      <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-        <h1 className="text-2xl font-bold text-slate-900">Admin Panel</h1>
-        <p className="mt-1 text-sm text-slate-600">
-          Create, update, delete events, and manage seat inventory.
-        </p>
-      </section>
-
-      {error && (
-        <div
-          role="alert"
-          className="rounded-md border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700"
-        >
-          {error}
+      <Card className="p-6">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600 ring-1 ring-indigo-100">
+              <ShieldCheck className="h-5 w-5" aria-hidden="true" />
+            </div>
+            <div>
+              <h1 className="text-2xl font-bold tracking-tight text-slate-900">Admin Panel</h1>
+              <p className="mt-0.5 text-sm text-slate-500">
+                Create, update, delete events, and manage seat inventory.
+              </p>
+            </div>
+          </div>
+          {!loading && (
+            <Badge variant="indigo" className="px-3 py-1">
+              {events.length} {events.length === 1 ? 'total event' : 'total events'}
+            </Badge>
+          )}
         </div>
-      )}
+      </Card>
 
-      {success && (
-        <div
-          role="status"
-          className="rounded-md border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
-        >
-          {success}
-        </div>
-      )}
+      {error && <Alert variant="error">{error}</Alert>}
+      {success && <Alert variant="success">{success}</Alert>}
 
-      <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-        <h2 className="text-lg font-bold text-slate-900">Create New Event</h2>
+      <Card className="p-6">
+        <CardHeader
+          title="Create New Event"
+          description="Publish a new event to make it discoverable and bookable."
+          className="border-b border-slate-100 pb-4"
+        />
+
         <form
           onSubmit={handleCreateSubmit}
-          className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4"
+          className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
         >
-          <div>
-            <label htmlFor="create-code" className="block text-xs font-medium text-slate-700">
-              Event Code
-            </label>
+          <FormField id="create-code" label="Event Code">
             <input
               id="create-code"
               type="text"
               required
+              placeholder="CONF-01"
               value={createForm.event_code}
               onChange={(e) =>
                 setCreateForm((prev) => ({ ...prev, event_code: e.target.value }))
               }
-              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm"
+              className={inputBaseClass}
             />
-          </div>
+          </FormField>
 
-          <div>
-            <label htmlFor="create-name" className="block text-xs font-medium text-slate-700">
-              Name
-            </label>
+          <FormField id="create-name" label="Name">
             <input
               id="create-name"
               type="text"
               required
+              placeholder="Annual Tech Summit"
               value={createForm.name}
               onChange={(e) =>
                 setCreateForm((prev) => ({ ...prev, name: e.target.value }))
               }
-              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm"
+              className={inputBaseClass}
             />
-          </div>
+          </FormField>
 
-          <div>
-            <label htmlFor="create-venue" className="block text-xs font-medium text-slate-700">
-              Venue
-            </label>
+          <FormField id="create-venue" label="Venue">
             <input
               id="create-venue"
               type="text"
               required
+              placeholder="Grand Convention Hall"
               value={createForm.venue}
               onChange={(e) =>
                 setCreateForm((prev) => ({ ...prev, venue: e.target.value }))
               }
-              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm"
+              className={inputBaseClass}
             />
-          </div>
+          </FormField>
 
-          <div>
-            <label htmlFor="create-category" className="block text-xs font-medium text-slate-700">
-              Category
-            </label>
+          <FormField id="create-category" label="Category">
             <input
               id="create-category"
               type="text"
               required
+              placeholder="Technology"
               value={createForm.category}
               onChange={(e) =>
                 setCreateForm((prev) => ({ ...prev, category: e.target.value }))
               }
-              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm"
+              className={inputBaseClass}
             />
-          </div>
+          </FormField>
 
-          <div>
-            <label htmlFor="create-date" className="block text-xs font-medium text-slate-700">
-              Date &amp; Time
-            </label>
+          <FormField id="create-date" label="Date & Time">
             <input
               id="create-date"
               type="datetime-local"
@@ -280,79 +290,71 @@ export function AdminPage() {
               onChange={(e) =>
                 setCreateForm((prev) => ({ ...prev, date_time: e.target.value }))
               }
-              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm"
+              className={inputBaseClass}
             />
-          </div>
+          </FormField>
 
-          <div>
-            <label htmlFor="create-price" className="block text-xs font-medium text-slate-700">
-              Ticket Price
-            </label>
+          <FormField id="create-price" label="Ticket Price">
             <input
               id="create-price"
               type="number"
               min="0"
               step="0.01"
               required
+              placeholder="49.99"
               value={createForm.ticket_price}
               onChange={(e) =>
                 setCreateForm((prev) => ({ ...prev, ticket_price: e.target.value }))
               }
-              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm"
+              className={inputBaseClass}
             />
-          </div>
+          </FormField>
 
-          <div>
-            <label htmlFor="create-seats" className="block text-xs font-medium text-slate-700">
-              Seats Available
-            </label>
+          <FormField id="create-seats" label="Seats Available">
             <input
               id="create-seats"
               type="number"
               min="0"
               step="1"
               required
+              placeholder="100"
               value={createForm.seats_available}
               onChange={(e) =>
                 setCreateForm((prev) => ({ ...prev, seats_available: e.target.value }))
               }
-              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm"
+              className={inputBaseClass}
             />
-          </div>
+          </FormField>
 
           <div className="flex items-end">
-            <button
-              type="submit"
-              disabled={creating}
-              className="w-full rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
-            >
-              {creating ? 'Creating...' : 'Create Event'}
-            </button>
+            <Button type="submit" disabled={creating} className="w-full">
+              <PlusCircle className="h-4 w-4" aria-hidden="true" />
+              <span>{creating ? 'Creating...' : 'Create Event'}</span>
+            </Button>
           </div>
         </form>
-      </section>
+      </Card>
 
       {editingId && (
-        <section className="rounded-xl border border-indigo-200 bg-indigo-50/40 p-5 shadow-sm">
-          <div className="flex items-center justify-between">
-            <h2 className="text-lg font-bold text-slate-900">Edit Event</h2>
-            <button
+        <section className="rounded-xl border border-indigo-200 bg-indigo-50/40 p-6 shadow-xs">
+          <div className="flex items-center justify-between border-b border-indigo-100 pb-4">
+            <h2 className="text-lg font-semibold tracking-tight text-slate-900">Edit Event</h2>
+            <Button
               type="button"
+              variant="ghost"
+              size="sm"
               onClick={() => setEditingId(null)}
-              className="text-sm font-medium text-slate-600 hover:text-slate-900"
             >
-              Cancel Edit
-            </button>
+              <X className="h-4 w-4" aria-hidden="true" />
+              <span>Cancel Edit</span>
+            </Button>
           </div>
 
           <form
             onSubmit={handleEditSubmit}
-            className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4"
+            className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
           >
-            <div>
-              <label htmlFor="edit-code" className="block text-xs font-medium text-slate-700">
-                Edit Code
-              </label>
+            <FormField id="edit-code" label="Edit Code">
               <input
                 id="edit-code"
                 type="text"
@@ -361,14 +363,11 @@ export function AdminPage() {
                 onChange={(e) =>
                   setEditForm((prev) => ({ ...prev, event_code: e.target.value }))
                 }
-                className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm"
+                className={inputBaseClass}
               />
-            </div>
+            </FormField>
 
-            <div>
-              <label htmlFor="edit-name" className="block text-xs font-medium text-slate-700">
-                Edit Name
-              </label>
+            <FormField id="edit-name" label="Edit Name">
               <input
                 id="edit-name"
                 type="text"
@@ -377,14 +376,11 @@ export function AdminPage() {
                 onChange={(e) =>
                   setEditForm((prev) => ({ ...prev, name: e.target.value }))
                 }
-                className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm"
+                className={inputBaseClass}
               />
-            </div>
+            </FormField>
 
-            <div>
-              <label htmlFor="edit-venue" className="block text-xs font-medium text-slate-700">
-                Edit Venue
-              </label>
+            <FormField id="edit-venue" label="Edit Venue">
               <input
                 id="edit-venue"
                 type="text"
@@ -393,14 +389,11 @@ export function AdminPage() {
                 onChange={(e) =>
                   setEditForm((prev) => ({ ...prev, venue: e.target.value }))
                 }
-                className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm"
+                className={inputBaseClass}
               />
-            </div>
+            </FormField>
 
-            <div>
-              <label htmlFor="edit-category" className="block text-xs font-medium text-slate-700">
-                Edit Category
-              </label>
+            <FormField id="edit-category" label="Edit Category">
               <input
                 id="edit-category"
                 type="text"
@@ -409,14 +402,11 @@ export function AdminPage() {
                 onChange={(e) =>
                   setEditForm((prev) => ({ ...prev, category: e.target.value }))
                 }
-                className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm"
+                className={inputBaseClass}
               />
-            </div>
+            </FormField>
 
-            <div>
-              <label htmlFor="edit-date" className="block text-xs font-medium text-slate-700">
-                Edit Date &amp; Time
-              </label>
+            <FormField id="edit-date" label="Edit Date & Time">
               <input
                 id="edit-date"
                 type="datetime-local"
@@ -425,14 +415,11 @@ export function AdminPage() {
                 onChange={(e) =>
                   setEditForm((prev) => ({ ...prev, date_time: e.target.value }))
                 }
-                className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm"
+                className={inputBaseClass}
               />
-            </div>
+            </FormField>
 
-            <div>
-              <label htmlFor="edit-price" className="block text-xs font-medium text-slate-700">
-                Edit Price
-              </label>
+            <FormField id="edit-price" label="Edit Price">
               <input
                 id="edit-price"
                 type="number"
@@ -443,14 +430,11 @@ export function AdminPage() {
                 onChange={(e) =>
                   setEditForm((prev) => ({ ...prev, ticket_price: e.target.value }))
                 }
-                className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm"
+                className={inputBaseClass}
               />
-            </div>
+            </FormField>
 
-            <div>
-              <label htmlFor="edit-seats" className="block text-xs font-medium text-slate-700">
-                Edit Seats
-              </label>
+            <FormField id="edit-seats" label="Edit Seats">
               <input
                 id="edit-seats"
                 type="number"
@@ -461,116 +445,141 @@ export function AdminPage() {
                 onChange={(e) =>
                   setEditForm((prev) => ({ ...prev, seats_available: e.target.value }))
                 }
-                className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm"
+                className={inputBaseClass}
               />
-            </div>
+            </FormField>
 
             <div className="flex items-end">
-              <button
-                type="submit"
-                disabled={savingEdit}
-                className="w-full rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
-              >
-                {savingEdit ? 'Saving...' : 'Save Changes'}
-              </button>
+              <Button type="submit" disabled={savingEdit} className="w-full">
+                <span>{savingEdit ? 'Saving...' : 'Save Changes'}</span>
+              </Button>
             </div>
           </form>
         </section>
       )}
 
-      <section className="space-y-3">
-        <h2 className="text-lg font-bold text-slate-900">Manage Events</h2>
+      <section className="space-y-4">
+        <div className="flex items-center justify-between">
+          <h2 className="text-lg font-semibold tracking-tight text-slate-900">Manage Events</h2>
+        </div>
+
         {loading ? (
-          <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-600">
-            Loading events...
-          </div>
+          <Card className="p-12 text-center text-sm text-slate-500">Loading events...</Card>
         ) : events.length === 0 ? (
-          <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-600">
-            No events available.
-          </div>
+          <EmptyState
+            icon={Calendar}
+            title="No events available."
+            description="Use the form above to create your first event."
+          />
         ) : (
-          events.map((evt) => (
-            <article
-              key={evt.id}
-              data-testid={`admin-event-${evt.id}`}
-              className="flex flex-col justify-between gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm lg:flex-row lg:items-center"
-            >
-              <div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-700">
-                    {evt.event_code}
-                  </span>
-                  <h3 className="text-base font-bold text-slate-900">{evt.name}</h3>
+          <div className="space-y-3">
+            {events.map((evt) => (
+              <article
+                key={evt.id}
+                data-testid={`admin-event-${evt.id}`}
+                className="flex flex-col justify-between gap-4 rounded-xl border border-slate-200/90 bg-white p-5 shadow-xs lg:flex-row lg:items-center"
+              >
+                <div className="space-y-1.5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Badge variant="slate" className="font-mono text-[11px]">
+                      {evt.event_code}
+                    </Badge>
+                    <h3 className="text-base font-semibold text-slate-900">{evt.name}</h3>
+                    <Badge variant="indigo">{evt.category}</Badge>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-600">
+                    <span className="inline-flex items-center gap-1.5">
+                      <MapPin className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                      {evt.venue}
+                    </span>
+                    <span className="font-medium text-slate-900">
+                      ${Number(evt.ticket_price).toFixed(2)}
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 font-medium text-slate-700">
+                      <Users className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                      {evt.seats_available} seats
+                    </span>
+                  </div>
                 </div>
-                <p className="mt-1 text-sm text-slate-600">
-                  {evt.venue} · {evt.category} · ${Number(evt.ticket_price).toFixed(2)} ·{' '}
-                  <span className="font-medium">{evt.seats_available} seats</span>
-                </p>
-              </div>
 
-              <div className="flex flex-wrap items-center gap-2">
-                <label htmlFor={`add-seats-${evt.id}`} className="sr-only">
-                  Add seats
-                </label>
-                <input
-                  id={`add-seats-${evt.id}`}
-                  aria-label="Add seats"
-                  type="number"
-                  min="1"
-                  step="1"
-                  value={seatInputs[evt.id] ?? '1'}
-                  onChange={(e) =>
-                    setSeatInputs((prev) => ({ ...prev, [evt.id]: e.target.value }))
-                  }
-                  className="w-20 rounded-md border border-slate-300 px-2.5 py-1.5 text-sm"
-                />
-                <button
-                  type="button"
-                  disabled={addingSeatsId === evt.id}
-                  onClick={() => handleAddSeats(evt.id)}
-                  className="rounded-md border border-indigo-300 bg-indigo-50 px-3 py-1.5 text-sm font-medium text-indigo-700 hover:bg-indigo-100 disabled:opacity-60"
-                >
-                  {addingSeatsId === evt.id ? 'Adding...' : 'Add Seats'}
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => startEdit(evt)}
-                  className="rounded-md border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100"
-                >
-                  Edit
-                </button>
-
-                {confirmDeleteId === evt.id ? (
-                  <>
-                    <button
-                      type="button"
-                      disabled={deletingId === evt.id}
-                      onClick={() => handleConfirmDelete(evt.id)}
-                      className="rounded-md bg-rose-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-rose-700 disabled:opacity-60"
-                    >
-                      {deletingId === evt.id ? 'Deleting...' : 'Confirm Delete'}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setConfirmDeleteId(null)}
-                      className="rounded-md border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100"
-                    >
-                      Cancel
-                    </button>
-                  </>
-                ) : (
-                  <button
+                <div className="flex flex-wrap items-center gap-2">
+                  <label htmlFor={`add-seats-${evt.id}`} className="sr-only">
+                    Add seats
+                  </label>
+                  <input
+                    id={`add-seats-${evt.id}`}
+                    aria-label="Add seats"
+                    type="number"
+                    min="1"
+                    step="1"
+                    value={seatInputs[evt.id] ?? '1'}
+                    onChange={(e) =>
+                      setSeatInputs((prev) => ({ ...prev, [evt.id]: e.target.value }))
+                    }
+                    className="w-20 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-center text-sm font-medium text-slate-900 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/15"
+                  />
+                  <Button
                     type="button"
-                    onClick={() => setConfirmDeleteId(evt.id)}
-                    className="rounded-md border border-rose-300 bg-rose-50 px-3 py-1.5 text-sm font-medium text-rose-700 hover:bg-rose-100"
+                    variant="softIndigo"
+                    size="sm"
+                    disabled={addingSeatsId === evt.id}
+                    onClick={() => handleAddSeats(evt.id)}
+                    className="py-2"
                   >
-                    Delete
-                  </button>
-                )}
-              </div>
-            </article>
-          ))
+                    <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{addingSeatsId === evt.id ? 'Adding...' : 'Add Seats'}</span>
+                  </Button>
+
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => startEdit(evt)}
+                    className="py-2"
+                  >
+                    <Pencil className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
+                    <span>Edit</span>
+                  </Button>
+
+                  {confirmDeleteId === evt.id ? (
+                    <>
+                      <Button
+                        type="button"
+                        variant="danger"
+                        size="sm"
+                        disabled={deletingId === evt.id}
+                        onClick={() => handleConfirmDelete(evt.id)}
+                        className="py-2"
+                      >
+                        {deletingId === evt.id ? 'Deleting...' : 'Confirm Delete'}
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        size="sm"
+                        onClick={() => setConfirmDeleteId(null)}
+                        className="py-2"
+                      >
+                        Cancel
+                      </Button>
+                    </>
+                  ) : (
+                    <Button
+                      type="button"
+                      variant="softRose"
+                      size="sm"
+                      onClick={() => setConfirmDeleteId(evt.id)}
+                      className="py-2"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Delete</span>
+                    </Button>
+                  )}
+                </div>
+              </article>
+            ))}
+          </div>
         )}
       </section>
     </div>

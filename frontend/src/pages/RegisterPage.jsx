@@ -1,6 +1,11 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { Lock, Mail, Ticket, User } from 'lucide-react'
 import { registerUser } from '../api/client'
+import { Alert } from '../components/ui/Alert'
+import { Button } from '../components/ui/Button'
+import { Card } from '../components/ui/Card'
+import { inputBaseClass } from '../components/ui/FormField'
 
 export function RegisterPage() {
   const navigate = useNavigate()
@@ -47,95 +52,101 @@ export function RegisterPage() {
   }
 
   return (
-    <section className="mx-auto mt-10 max-w-md rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-      <h1 className="text-2xl font-bold text-slate-900">Create Account</h1>
-      <p className="mt-1 text-sm text-slate-600">
-        Register for a TicketHub account to book upcoming events.
-      </p>
-
-      {error && (
-        <div
-          role="alert"
-          className="mt-4 rounded-md border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700"
-        >
-          {error}
-        </div>
-      )}
-
-      <form onSubmit={handleSubmit} className="mt-5 space-y-4" noValidate>
-        <div>
-          <label
-            htmlFor="register-name"
-            className="block text-sm font-medium text-slate-700"
-          >
-            Full Name
-          </label>
-          <input
-            id="register-name"
-            type="text"
-            autoComplete="name"
-            value={fullName}
-            onChange={(e) => setFullName(e.target.value)}
-            className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
-            required
-          />
-        </div>
-
-        <div>
-          <label
-            htmlFor="register-email"
-            className="block text-sm font-medium text-slate-700"
-          >
-            Email
-          </label>
-          <input
-            id="register-email"
-            type="email"
-            autoComplete="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
-            required
-          />
-        </div>
-
-        <div>
-          <label
-            htmlFor="register-password"
-            className="block text-sm font-medium text-slate-700"
-          >
-            Password
-          </label>
-          <input
-            id="register-password"
-            type="password"
-            autoComplete="new-password"
-            minLength={8}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
-            required
-          />
-          <p className="mt-1 text-xs text-slate-500">
-            Minimum 8 characters.
+    <div className="mx-auto mt-8 max-w-md sm:mt-12">
+      <Card className="p-6 sm:p-8">
+        <div className="mb-6 flex flex-col items-center text-center">
+          <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 ring-1 ring-indigo-100">
+            <Ticket className="h-5 w-5" aria-hidden="true" />
+          </div>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Create Account</h1>
+          <p className="mt-1 text-sm text-slate-500">
+            Register for a TicketHub account to book upcoming events.
           </p>
         </div>
 
-        <button
-          type="submit"
-          disabled={submitting}
-          className="w-full rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
-        >
-          {submitting ? 'Creating account...' : 'Create Account'}
-        </button>
-      </form>
+        {error && <Alert variant="error" className="mb-4">{error}</Alert>}
 
-      <p className="mt-4 text-center text-sm text-slate-600">
-        Already have an account?{' '}
-        <Link to="/login" className="font-medium text-indigo-600 hover:underline">
-          Sign in
-        </Link>
-      </p>
-    </section>
+        <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+          <div>
+            <label htmlFor="register-name" className="block text-sm font-medium text-slate-700">
+              Full Name
+            </label>
+            <div className="relative">
+              <User
+                className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400"
+                aria-hidden="true"
+              />
+              <input
+                id="register-name"
+                type="text"
+                autoComplete="name"
+                placeholder="Alex Johnson"
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                className={`${inputBaseClass} pl-9`}
+                required
+              />
+            </div>
+          </div>
+
+          <div>
+            <label htmlFor="register-email" className="block text-sm font-medium text-slate-700">
+              Email
+            </label>
+            <div className="relative">
+              <Mail
+                className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400"
+                aria-hidden="true"
+              />
+              <input
+                id="register-email"
+                type="email"
+                autoComplete="email"
+                placeholder="you@example.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className={`${inputBaseClass} pl-9`}
+                required
+              />
+            </div>
+          </div>
+
+          <div>
+            <label htmlFor="register-password" className="block text-sm font-medium text-slate-700">
+              Password
+            </label>
+            <div className="relative">
+              <Lock
+                className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400"
+                aria-hidden="true"
+              />
+              <input
+                id="register-password"
+                type="password"
+                autoComplete="new-password"
+                placeholder="At least 8 characters"
+                minLength={8}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className={`${inputBaseClass} pl-9`}
+                required
+              />
+            </div>
+            <p className="mt-1.5 text-xs text-slate-500">Minimum 8 characters.</p>
+          </div>
+
+          <Button type="submit" disabled={submitting} className="w-full py-2.5">
+            {submitting ? 'Creating account...' : 'Create Account'}
+          </Button>
+        </form>
+
+        <p className="mt-6 border-t border-slate-100 pt-5 text-center text-sm text-slate-600">
+          Already have an account?{' '}
+          <Link to="/login" className="font-semibold text-indigo-600 hover:text-indigo-700">
+            Sign in
+          </Link>
+        </p>
+      </Card>
+    </div>
   )
 }

@@ -124,15 +124,15 @@
 ---
 
 ## Phase 5: Verification, Documentation & Deliverables
-- [ ] Run full backend test suite with coverage (`pytest --cov=app --cov-report=term-missing`) and frontend tests (`npm test`)
-- [ ] Save test report output in the repository
+- [x] Run full backend test suite with coverage (`pytest --cov=app --cov-report=term-missing`) and frontend tests (`npm test`)
+- [x] Save test report output in the repository
 - [ ] Capture screenshots of the running application (Dashboard, Search, Booking, My Bookings, Admin UI)
 - [ ] Write comprehensive `README.md`:
-  - [ ] Project overview & architecture summary
-  - [ ] Local setup instructions (Docker PostgreSQL, Backend, Frontend, Admin seed)
+  - [x] Project overview & architecture summary
+  - [x] Local setup instructions (Docker PostgreSQL, Backend, Frontend, Admin seed)
   - [ ] Application screenshots
-  - [ ] Mandatory **"My AI Usage"** section (tools used, how used, reflection)
+  - [x] Mandatory **"My AI Usage"** section (tools used, how used, reflection)
 - [ ] Populate `prompts/` folder at repo root with complete, unedited AI chat history exports
-- [ ] Verify Git commit history shows Red-Green-Refactor progression and `Co-authored-by:` trailers
+- [x] Verify Git commit history shows Red-Green-Refactor progression and `Co-authored-by:` trailers
 - [ ] Final submission: verify public GitHub repo or create & verify `git bundle` (`git bundle verify <your-full-name>.bundle`)
 - [ ] *(Optional)* Deploy live application for bonus points

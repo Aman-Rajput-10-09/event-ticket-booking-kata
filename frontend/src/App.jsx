@@ -13,7 +13,7 @@ export default function App() {
     <AuthProvider>
       <div className="min-h-screen bg-slate-50 text-slate-900">
         <Navbar />
-        <main className="mx-auto max-w-6xl px-4 py-8">
+        <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
           <Routes>
             <Route path="/" element={<Navigate to="/events" replace />} />
             <Route path="/login" element={<LoginPage />} />

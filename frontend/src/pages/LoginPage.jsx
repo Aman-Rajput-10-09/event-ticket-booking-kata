@@ -1,7 +1,12 @@
 import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { Lock, Mail, Ticket } from 'lucide-react'
 import { loginUser } from '../api/client'
 import { useAuth } from '../context/AuthContext'
+import { Alert } from '../components/ui/Alert'
+import { Button } from '../components/ui/Button'
+import { Card } from '../components/ui/Card'
+import { inputBaseClass } from '../components/ui/FormField'
 
 export function LoginPage() {
   const navigate = useNavigate()
@@ -41,82 +46,82 @@ export function LoginPage() {
   }
 
   return (
-    <section className="mx-auto mt-10 max-w-md rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-      <h1 className="text-2xl font-bold text-slate-900">Sign In</h1>
-      <p className="mt-1 text-sm text-slate-600">
-        Access your account to browse events and manage bookings.
-      </p>
-
-      {registeredSuccess && (
-        <div
-          role="status"
-          className="mt-4 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800"
-        >
-          Account created successfully. Please sign in.
-        </div>
-      )}
-
-      {error && (
-        <div
-          role="alert"
-          className="mt-4 rounded-md border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700"
-        >
-          {error}
-        </div>
-      )}
-
-      <form onSubmit={handleSubmit} className="mt-5 space-y-4" noValidate>
-        <div>
-          <label
-            htmlFor="login-email"
-            className="block text-sm font-medium text-slate-700"
-          >
-            Email
-          </label>
-          <input
-            id="login-email"
-            type="email"
-            autoComplete="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
-            required
-          />
+    <div className="mx-auto mt-8 max-w-md sm:mt-12">
+      <Card className="p-6 sm:p-8">
+        <div className="mb-6 flex flex-col items-center text-center">
+          <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 ring-1 ring-indigo-100">
+            <Ticket className="h-5 w-5" aria-hidden="true" />
+          </div>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Sign In</h1>
+          <p className="mt-1 text-sm text-slate-500">
+            Access your account to browse events and manage bookings.
+          </p>
         </div>
 
-        <div>
-          <label
-            htmlFor="login-password"
-            className="block text-sm font-medium text-slate-700"
-          >
-            Password
-          </label>
-          <input
-            id="login-password"
-            type="password"
-            autoComplete="current-password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
-            required
-          />
+        <div className="space-y-3">
+          {registeredSuccess && (
+            <Alert variant="success">Account created successfully. Please sign in.</Alert>
+          )}
+          {error && <Alert variant="error">{error}</Alert>}
         </div>
 
-        <button
-          type="submit"
-          disabled={submitting}
-          className="w-full rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
-        >
-          {submitting ? 'Signing in...' : 'Sign In'}
-        </button>
-      </form>
+        <form onSubmit={handleSubmit} className="mt-5 space-y-4" noValidate>
+          <div>
+            <label htmlFor="login-email" className="block text-sm font-medium text-slate-700">
+              Email
+            </label>
+            <div className="relative">
+              <Mail
+                className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400"
+                aria-hidden="true"
+              />
+              <input
+                id="login-email"
+                type="email"
+                autoComplete="email"
+                placeholder="you@example.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className={`${inputBaseClass} pl-9`}
+                required
+              />
+            </div>
+          </div>
 
-      <p className="mt-4 text-center text-sm text-slate-600">
-        New here?{' '}
-        <Link to="/register" className="font-medium text-indigo-600 hover:underline">
-          Create an account
-        </Link>
-      </p>
-    </section>
+          <div>
+            <label htmlFor="login-password" className="block text-sm font-medium text-slate-700">
+              Password
+            </label>
+            <div className="relative">
+              <Lock
+                className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400"
+                aria-hidden="true"
+              />
+              <input
+                id="login-password"
+                type="password"
+                autoComplete="current-password"
+                placeholder="••••••••"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className={`${inputBaseClass} pl-9`}
+                required
+              />
+            </div>
+          </div>
+
+          <Button type="submit" disabled={submitting} className="w-full py-2.5">
+            {submitting ? 'Signing in...' : 'Sign In'}
+          </Button>
+        </form>
+
+        <p className="mt-6 border-t border-slate-100 pt-5 text-center text-sm text-slate-600">
+          New here?{' '}
+          <Link to="/register" className="font-semibold text-indigo-600 hover:text-indigo-700">
+            Create an account
+          </Link>
+        </p>
+      </Card>
+    </div>
   )
 }

@@ -1,5 +1,12 @@
 import { useCallback, useEffect, useState } from 'react'
+import { Calendar, MapPin, RotateCcw, Search, Ticket, Users } from 'lucide-react'
 import { bookTickets, listUpcomingEvents, searchEvents } from '../api/client'
+import { Alert } from '../components/ui/Alert'
+import { Badge } from '../components/ui/Badge'
+import { Button } from '../components/ui/Button'
+import { Card } from '../components/ui/Card'
+import { EmptyState } from '../components/ui/EmptyState'
+import { FormField, inputBaseClass } from '../components/ui/FormField'
 
 const EMPTY_FILTERS = {
   name: '',
@@ -20,7 +27,10 @@ function toIsoOrEmpty(localDateTime) {
 function formatDateTime(isoString) {
   const date = new Date(isoString)
   if (Number.isNaN(date.getTime())) return isoString
-  return date.toLocaleString()
+  return date.toLocaleString(undefined, {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+  })
 }
 
 export function EventsPage() {
@@ -32,6 +42,7 @@ export function EventsPage() {
   const [bookingEventId, setBookingEventId] = useState(null)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
+  const [now] = useState(() => Date.now())
 
   const fetchEvents = useCallback(async (searchParams = null) => {
     setLoading(true)
@@ -105,163 +116,137 @@ export function EventsPage() {
 
   return (
     <div className="space-y-6">
-      <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-        <h1 className="text-2xl font-bold text-slate-900">Upcoming Events</h1>
-        <p className="mt-1 text-sm text-slate-600">
-          Browse upcoming events, filter by details or price, and book tickets.
-        </p>
+      <Card className="p-6">
+        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-100 pb-5">
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900">Upcoming Events</h1>
+            <p className="mt-1 text-sm text-slate-500">
+              Browse upcoming events, filter by details or price, and book tickets.
+            </p>
+          </div>
+          {!loading && (
+            <Badge variant="slate" className="px-3 py-1">
+              {events.length} {events.length === 1 ? 'event' : 'events'}
+            </Badge>
+          )}
+        </div>
 
         <form
           onSubmit={handleSearch}
-          className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4"
+          className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
         >
-          <div>
-            <label htmlFor="filter-name" className="block text-xs font-medium text-slate-700">
-              Event Name
-            </label>
+          <FormField id="filter-name" label="Event Name">
             <input
               id="filter-name"
               type="text"
               value={filters.name}
               onChange={(e) => handleFilterChange('name', e.target.value)}
               placeholder="e.g. Rock"
-              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm"
+              className={inputBaseClass}
             />
-          </div>
+          </FormField>
 
-          <div>
-            <label htmlFor="filter-venue" className="block text-xs font-medium text-slate-700">
-              Venue
-            </label>
+          <FormField id="filter-venue" label="Venue">
             <input
               id="filter-venue"
               type="text"
               value={filters.venue}
               onChange={(e) => handleFilterChange('venue', e.target.value)}
               placeholder="e.g. Main Arena"
-              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm"
+              className={inputBaseClass}
             />
-          </div>
+          </FormField>
 
-          <div>
-            <label htmlFor="filter-category" className="block text-xs font-medium text-slate-700">
-              Category
-            </label>
+          <FormField id="filter-category" label="Category">
             <input
               id="filter-category"
               type="text"
               value={filters.category}
               onChange={(e) => handleFilterChange('category', e.target.value)}
               placeholder="e.g. Music"
-              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm"
+              className={inputBaseClass}
             />
-          </div>
+          </FormField>
 
-          <div>
-            <label htmlFor="filter-date-from" className="block text-xs font-medium text-slate-700">
-              From Date
-            </label>
+          <FormField id="filter-date-from" label="From Date">
             <input
               id="filter-date-from"
               type="datetime-local"
               value={filters.date_from}
               onChange={(e) => handleFilterChange('date_from', e.target.value)}
-              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm"
+              className={inputBaseClass}
             />
-          </div>
+          </FormField>
 
-          <div>
-            <label htmlFor="filter-date-to" className="block text-xs font-medium text-slate-700">
-              To Date
-            </label>
+          <FormField id="filter-date-to" label="To Date">
             <input
               id="filter-date-to"
               type="datetime-local"
               value={filters.date_to}
               onChange={(e) => handleFilterChange('date_to', e.target.value)}
-              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm"
+              className={inputBaseClass}
             />
-          </div>
+          </FormField>
 
-          <div>
-            <label htmlFor="filter-min-price" className="block text-xs font-medium text-slate-700">
-              Min Price ($)
-            </label>
+          <FormField id="filter-min-price" label="Min Price ($)">
             <input
               id="filter-min-price"
               type="number"
               min="0"
               step="0.01"
+              placeholder="0.00"
               value={filters.min_price}
               onChange={(e) => handleFilterChange('min_price', e.target.value)}
-              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm"
+              className={inputBaseClass}
             />
-          </div>
+          </FormField>
 
-          <div>
-            <label htmlFor="filter-max-price" className="block text-xs font-medium text-slate-700">
-              Max Price ($)
-            </label>
+          <FormField id="filter-max-price" label="Max Price ($)">
             <input
               id="filter-max-price"
               type="number"
               min="0"
               step="0.01"
+              placeholder="500.00"
               value={filters.max_price}
               onChange={(e) => handleFilterChange('max_price', e.target.value)}
-              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm"
+              className={inputBaseClass}
             />
-          </div>
+          </FormField>
 
           <div className="flex items-end gap-2">
-            <button
-              type="submit"
-              className="flex-1 rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
-            >
-              Search
-            </button>
-            <button
-              type="button"
-              onClick={handleClearFilters}
-              className="rounded-md border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
-            >
-              Clear
-            </button>
+            <Button type="submit" className="flex-1">
+              <Search className="h-4 w-4" aria-hidden="true" />
+              <span>Search</span>
+            </Button>
+            <Button type="button" variant="secondary" onClick={handleClearFilters}>
+              <RotateCcw className="h-4 w-4 text-slate-500" aria-hidden="true" />
+              <span>Clear</span>
+            </Button>
           </div>
         </form>
-      </section>
+      </Card>
 
-      {error && (
-        <div
-          role="alert"
-          className="rounded-md border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700"
-        >
-          {error}
-        </div>
-      )}
-
-      {success && (
-        <div
-          role="status"
-          className="rounded-md border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
-        >
-          {success}
-        </div>
-      )}
+      {error && <Alert variant="error">{error}</Alert>}
+      {success && <Alert variant="success">{success}</Alert>}
 
       {loading ? (
-        <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-600">
-          Loading events...
-        </div>
+        <Card className="p-12 text-center text-sm text-slate-500">Loading events...</Card>
       ) : events.length === 0 ? (
-        <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-600">
-          {activeFilters ? 'No events match your filters.' : 'No upcoming events found.'}
-        </div>
+        <EmptyState
+          icon={Calendar}
+          title={activeFilters ? 'No events match your filters.' : 'No upcoming events found.'}
+          description={
+            activeFilters
+              ? 'Try adjusting or clearing your search filters to see more events.'
+              : 'Check back soon for newly scheduled events.'
+          }
+        />
       ) : (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
           {events.map((evt) => {
             const isSoldOut = evt.seats_available <= 0
-            const hasStarted = new Date(evt.date_time).getTime() <= Date.now()
+            const hasStarted = new Date(evt.date_time).getTime() <= now
             const isPending = bookingEventId === evt.id
             const disabled = isSoldOut || hasStarted || isPending
 
@@ -274,37 +259,46 @@ export function EventsPage() {
               <article
                 key={evt.id}
                 data-testid={`event-card-${evt.id}`}
-                className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
+                className="flex flex-col justify-between rounded-xl border border-slate-200/90 bg-white p-5 shadow-xs transition-shadow hover:shadow-md"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="rounded bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-700">
+                    <Badge variant="slate" className="font-mono text-[11px]">
                       {evt.event_code}
-                    </span>
-                    <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-medium text-indigo-700">
-                      {evt.category}
-                    </span>
+                    </Badge>
+                    <Badge variant="indigo">{evt.category}</Badge>
                   </div>
 
-                  <h2 className="mt-3 text-lg font-bold text-slate-900">{evt.name}</h2>
-                  <p className="mt-1 text-sm text-slate-600">{evt.venue}</p>
-                  <p className="mt-1 text-xs text-slate-500">{formatDateTime(evt.date_time)}</p>
+                  <h2 className="mt-3.5 text-lg font-semibold tracking-tight text-slate-900">
+                    {evt.name}
+                  </h2>
 
-                  <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-sm">
-                    <span className="font-semibold text-slate-900">
-                      ${Number(evt.ticket_price).toFixed(2)}
-                    </span>
-                    <span
-                      className={`font-medium ${
-                        isSoldOut ? 'text-rose-600' : 'text-emerald-700'
-                      }`}
-                    >
-                      {evt.seats_available} seats left
-                    </span>
+                  <div className="mt-3 space-y-2 text-sm text-slate-600">
+                    <div className="flex items-center gap-2">
+                      <MapPin className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
+                      <span>{evt.venue}</span>
+                    </div>
+                    <div className="flex items-center gap-2 text-xs text-slate-500">
+                      <Calendar className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
+                      <span>{formatDateTime(evt.date_time)}</span>
+                    </div>
+                  </div>
+
+                  <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3.5">
+                    <div>
+                      <p className="text-xs text-slate-500">Price per ticket</p>
+                      <p className="text-lg font-bold tracking-tight text-slate-900">
+                        ${Number(evt.ticket_price).toFixed(2)}
+                      </p>
+                    </div>
+                    <Badge variant={isSoldOut ? 'rose' : 'emerald'}>
+                      <Users className="h-3 w-3" aria-hidden="true" />
+                      <span>{evt.seats_available} seats left</span>
+                    </Badge>
                   </div>
                 </div>
 
-                <div className="mt-4 flex items-center gap-2">
+                <div className="mt-4 flex items-center gap-2 border-t border-slate-100 pt-4">
                   <label htmlFor={`tickets-${evt.id}`} className="sr-only">
                     Tickets
                   </label>
@@ -319,16 +313,17 @@ export function EventsPage() {
                     onChange={(e) =>
                       setTicketCounts((prev) => ({ ...prev, [evt.id]: e.target.value }))
                     }
-                    className="w-20 rounded-md border border-slate-300 px-2.5 py-1.5 text-sm disabled:bg-slate-100"
+                    className="w-20 rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-center text-sm font-medium text-slate-900 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/15 disabled:bg-slate-100 disabled:text-slate-400"
                   />
-                  <button
+                  <Button
                     type="button"
                     disabled={disabled}
                     onClick={() => handleBook(evt)}
-                    className="flex-1 rounded-md bg-indigo-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-600"
+                    className="flex-1"
                   >
-                    {buttonLabel}
-                  </button>
+                    <Ticket className="h-4 w-4" aria-hidden="true" />
+                    <span>{buttonLabel}</span>
+                  </Button>
                 </div>
               </article>
             )

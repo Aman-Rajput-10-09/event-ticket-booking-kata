@@ -1,4 +1,28 @@
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
+
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+def normalize_asyncpg_url(url: str) -> str:
+    """Normalize Postgres URLs for SQLAlchemy + asyncpg and supported TLS options."""
+    if not url:
+        return url
+
+    parts = urlsplit(url)
+    scheme = parts.scheme
+    if scheme in ("postgres", "postgresql"):
+        scheme = "postgresql+asyncpg"
+
+    query_params = dict(parse_qsl(parts.query, keep_blank_values=True))
+    query_params.pop("channel_binding", None)
+
+    sslmode = query_params.pop("sslmode", None)
+    if sslmode and "ssl" not in query_params:
+        query_params["ssl"] = sslmode
+
+    new_query = urlencode(query_params)
+    return urlunsplit((scheme, parts.netloc, parts.path, new_query, parts.fragment))
 
 
 class Settings(BaseSettings):
@@ -8,6 +32,7 @@ class Settings(BaseSettings):
     DEBUG: bool = False
 
     DATABASE_URL: str = "postgresql+asyncpg://postgres:postgres@localhost:5432/event_booking"
+    DATABASE_URL_UNPOOLED: str | None = None
     TEST_DATABASE_URL: str = (
         "postgresql+asyncpg://postgres:postgres@localhost:5432/event_booking_test"
     )
@@ -26,6 +51,23 @@ class Settings(BaseSettings):
         env_file_encoding="utf-8",
         extra="ignore",
     )
+
+    @field_validator("DATABASE_URL", "TEST_DATABASE_URL", mode="before")
+    @classmethod
+    def _normalize_required_db_url(cls, value: str) -> str:
+        return normalize_asyncpg_url(value)
+
+    @field_validator("DATABASE_URL_UNPOOLED", mode="before")
+    @classmethod
+    def _normalize_optional_db_url(cls, value: str | None) -> str | None:
+        if value is None or value == "":
+            return None
+        return normalize_asyncpg_url(value)
+
+    @property
+    def alembic_database_url(self) -> str:
+        """Prefer direct/unpooled connection for Alembic migrations when provided."""
+        return self.DATABASE_URL_UNPOOLED or self.DATABASE_URL
 
 
 settings = Settings()
