@@ -59,15 +59,15 @@
   - [x] Reject updating `event_code` to a code already used by another event
 
 ### 2.2 Infrastructure & Presentation Layer (TDD: Integration Tests First)
-- [ ] Create `EventModel` (SQLAlchemy, unique index on `event_code`, `Numeric(10, 2)` for `ticket_price`, timezone-aware `DateTime`) and generate + apply Alembic migration
-- [ ] Implement `PostgresEventRepository` with dynamic search filters
-- [ ] Register `/api/events/search` **before** `/api/events/{id}` so `"search"` is never parsed as an event ID
-- [ ] **Red → Green → Refactor:** Protected Event endpoints
-  - [ ] `POST /api/events` (Admin only — `401`/`403` checks, `409` on duplicate `event_code`)
-  - [ ] `GET /api/events` (Protected — returns upcoming events only, includes sold-out upcoming events with `0` seats)
-  - [ ] `GET /api/events/search` (Protected — single & combined filters, empty list `[]` when no match, `422` on invalid ranges)
-  - [ ] `PUT /api/events/:id` (Admin only — `404` on missing, `409` on code collision)
-  - [ ] `DELETE /api/events/:id` (Admin only — `404` on missing; handle existing bookings cleanly)
+- [x] Create `EventModel` (SQLAlchemy, unique index on `event_code`, `Numeric(10, 2)` for `ticket_price`, timezone-aware `DateTime`) and generate + apply Alembic migration
+- [x] Implement `PostgresEventRepository` with dynamic search filters
+- [x] Register `/api/events/search` **before** `/api/events/{id}` so `"search"` is never parsed as an event ID
+- [x] **Red → Green → Refactor:** Protected Event endpoints
+  - [x] `POST /api/events` (Admin only — `401`/`403` checks, `409` on duplicate `event_code`)
+  - [x] `GET /api/events` (Protected — returns upcoming events only, includes sold-out upcoming events with `0` seats)
+  - [x] `GET /api/events/search` (Protected — single & combined filters, empty list `[]` when no match, `422` on invalid ranges)
+  - [x] `PUT /api/events/:id` (Admin only — `404` on missing, `409` on code collision)
+  - [x] `DELETE /api/events/:id` (Admin only — `404` on missing; existing-bookings check deferred to Phase 3)
 
 ---
 
