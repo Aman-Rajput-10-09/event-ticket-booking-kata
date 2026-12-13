@@ -113,13 +113,13 @@
 - [x] Build responsive Navbar & ProtectedRoute / AdminRoute wrappers
 
 ### 4.2 User & Admin Pages (with Vitest + React Testing Library)
-- [ ] **Auth Pages:** Registration & Login forms with client validation and API error banners
-- [ ] **Events Dashboard:** Grid/list of upcoming events showing code, name, venue, category, date/time, price, and seats available
-- [ ] **Search & Filter Bar:** Filter by name, venue, category, date range, and price range + clear/reset action
-- [ ] **Booking Flow:** Ticket count selector + "Book" button on each event card; **disabled** when `seats_available === 0` or `date_time` has passed; displays clear error/success feedback and updates seat counts
-- [ ] **My Bookings Page:** Lists logged-in user's bookings with status badge (`confirmed`/`cancelled`), total price, booking timestamp, and "Cancel" button (hidden/disabled if already cancelled or event has started)
-- [ ] **Admin Panel:** Forms/modals to Add Event, Edit Event, Delete Event, and Add Seats (visible to Admin users only)
-- [ ] Write component tests for key UI states (disabled Book button when sold out/past, Cancel button visibility, Search filter submission, Auth forms)
+- [x] **Auth Pages:** Registration & Login forms with client validation and API error banners
+- [x] **Events Dashboard:** Grid/list of upcoming events showing code, name, venue, category, date/time, price, and seats available
+- [x] **Search & Filter Bar:** Filter by name, venue, category, date range, and price range + clear/reset action
+- [x] **Booking Flow:** Ticket count selector + "Book" button on each event card; **disabled** when `seats_available === 0` or `date_time` has passed; displays clear error/success feedback and updates seat counts
+- [x] **My Bookings Page:** Lists logged-in user's bookings with status badge (`confirmed`/`cancelled`), total price, booking timestamp, and "Cancel" button (hidden/disabled if already cancelled or event has started)
+- [x] **Admin Panel:** Forms/modals to Add Event, Edit Event, Delete Event, and Add Seats (visible to Admin users only)
+- [x] Write component tests for key UI states (disabled Book button when sold out/past, Cancel button visibility, Search filter submission, Auth forms)
 
 ---
 

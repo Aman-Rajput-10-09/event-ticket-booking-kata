@@ -83,7 +83,10 @@ export async function apiRequest(path, options = {}) {
 
   const contentType = response.headers.get('content-type') || ''
   const isJson = contentType.includes('application/json')
-  const data = isJson ? await response.json().catch(() => null) : null
+  const data =
+    response.status === 204 || !isJson
+      ? null
+      : await response.json().catch(() => null)
 
   if (!response.ok) {
     if (response.status === 401 && auth && typeof unauthorizedHandler === 'function') {
@@ -112,5 +115,74 @@ export function loginUser({ email, password }) {
     method: 'POST',
     body: { email, password },
     auth: false,
+  })
+}
+
+export function listUpcomingEvents() {
+  return apiRequest('/api/events')
+}
+
+export function searchEvents(filters = {}) {
+  const params = new URLSearchParams()
+  const keys = [
+    'name',
+    'venue',
+    'category',
+    'date_from',
+    'date_to',
+    'min_price',
+    'max_price',
+  ]
+  for (const key of keys) {
+    const value = filters[key]
+    if (value !== undefined && value !== null && String(value).trim() !== '') {
+      params.set(key, String(value).trim())
+    }
+  }
+  const qs = params.toString()
+  return apiRequest(qs ? `/api/events/search?${qs}` : '/api/events/search')
+}
+
+export function bookTickets(eventId, tickets) {
+  return apiRequest(`/api/events/${eventId}/book`, {
+    method: 'POST',
+    body: { tickets },
+  })
+}
+
+export function getMyBookings() {
+  return apiRequest('/api/bookings/me')
+}
+
+export function cancelBooking(bookingId) {
+  return apiRequest(`/api/bookings/${bookingId}/cancel`, {
+    method: 'POST',
+  })
+}
+
+export function createEvent(payload) {
+  return apiRequest('/api/events', {
+    method: 'POST',
+    body: payload,
+  })
+}
+
+export function updateEvent(eventId, payload) {
+  return apiRequest(`/api/events/${eventId}`, {
+    method: 'PUT',
+    body: payload,
+  })
+}
+
+export function deleteEvent(eventId) {
+  return apiRequest(`/api/events/${eventId}`, {
+    method: 'DELETE',
+  })
+}
+
+export function addEventSeats(eventId, seats) {
+  return apiRequest(`/api/events/${eventId}/add-seats`, {
+    method: 'POST',
+    body: { seats },
   })
 }
