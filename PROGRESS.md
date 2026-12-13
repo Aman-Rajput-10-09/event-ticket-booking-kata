@@ -34,29 +34,29 @@
 
 ### 1.2 Infrastructure & Presentation Layer (TDD: Integration Tests First)
 - [x] Create `UserModel` (SQLAlchemy) and generate + apply Alembic migration
-- [ ] Implement `PostgresUserRepository`, `Argon2PasswordHasher` *(done)*, and `JWTTokenService`
-- [ ] Implement FastAPI auth dependencies: `get_current_user` (`401` on missing/malformed/expired/unknown-user token) and `require_admin` (`403` on non-admin)
-- [ ] **Red → Green → Refactor:** `POST /api/auth/register` & `POST /api/auth/login`
-  - [ ] Edge cases: invalid email format (`422`), empty/short password (`422`), duplicate email (`409`), wrong password (`401`), password excluded from all API responses
-- [ ] Add an Admin seed/bootstrap script (so an Admin account can be created cleanly for local dev/testing)
+- [x] Implement `PostgresUserRepository`, `Argon2PasswordHasher`, and `JWTTokenService`
+- [x] Implement FastAPI auth dependencies: `get_current_user` (`401` on missing/malformed/expired/unknown-user token) and `require_admin` (`403` on non-admin)
+- [x] **Red → Green → Refactor:** `POST /api/auth/register` & `POST /api/auth/login`
+  - [x] Edge cases: invalid email format (`422`), empty/short password (`422`), duplicate email (`409`), wrong password (`401`), password excluded from all API responses
+- [x] Add an Admin seed/bootstrap script (so an Admin account can be created cleanly for local dev/testing)
 
 ---
 
 ## Phase 2: Event Management & Search (Event Domain)
 
 ### 2.1 Domain & Application Layer (TDD: Unit Tests First)
-- [ ] Define `Event` domain entity (`id`, `event_code`, `name`, `venue`, `category`, `date_time`, `ticket_price`, `seats_available`) and domain exceptions (`DuplicateEventCodeError`, `EventNotFoundError`, `InvalidEventDataError`)
-- [ ] Define `IEventRepository` and `IClock` (abstracting UTC time for deterministic tests)
-- [ ] **Red → Green → Refactor:** `CreateEvent` use case
-  - [ ] Enforce unique `event_code`
-  - [ ] Validate `ticket_price >= 0`, `seats_available >= 0`, and `date_time` is in the future
-- [ ] **Red → Green → Refactor:** `ListUpcomingEvents` & `SearchEvents` use cases
-  - [ ] Exclude past events (`date_time <= clock.now()`) from upcoming list
-  - [ ] Support filtering by `name`, `venue`, `category`, `date_from`/`date_to`, `min_price`/`max_price`
-  - [ ] Reject invalid ranges (`min_price > max_price` or `date_from > date_to`)
-- [ ] **Red → Green → Refactor:** `UpdateEvent` & `DeleteEvent` use cases
-  - [ ] Allow updating an event while keeping its own `event_code`
-  - [ ] Reject updating `event_code` to a code already used by another event
+- [x] Define `Event` domain entity (`id`, `event_code`, `name`, `venue`, `category`, `date_time`, `ticket_price`, `seats_available`) and domain exceptions (`DuplicateEventCodeError`, `EventNotFoundError`, `InvalidEventDataError`)
+- [x] Define `IEventRepository` and `IClock` (abstracting UTC time for deterministic tests)
+- [x] **Red → Green → Refactor:** `CreateEvent` use case
+  - [x] Enforce unique `event_code`
+  - [x] Validate `ticket_price >= 0`, `seats_available >= 0`, and `date_time` is in the future
+- [x] **Red → Green → Refactor:** `ListUpcomingEvents` & `SearchEvents` use cases
+  - [x] Exclude past events (`date_time <= clock.now()`) from upcoming list
+  - [x] Support filtering by `name`, `venue`, `category`, `date_from`/`date_to`, `min_price`/`max_price`
+  - [x] Reject invalid ranges (`min_price > max_price` or `date_from > date_to`)
+- [x] **Red → Green → Refactor:** `UpdateEvent` & `DeleteEvent` use cases
+  - [x] Allow updating an event while keeping its own `event_code`
+  - [x] Reject updating `event_code` to a code already used by another event
 
 ### 2.2 Infrastructure & Presentation Layer (TDD: Integration Tests First)
 - [ ] Create `EventModel` (SQLAlchemy, unique index on `event_code`, `Numeric(10, 2)` for `ticket_price`, timezone-aware `DateTime`) and generate + apply Alembic migration

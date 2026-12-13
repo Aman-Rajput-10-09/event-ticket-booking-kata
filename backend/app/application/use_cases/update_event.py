@@ -5,12 +5,11 @@ from uuid import UUID
 
 from app.application.ports.clock import IClock
 from app.application.ports.event_repository import IEventRepository
-from app.domain.entities.event import Event
-from app.domain.exceptions.event import (
-    DuplicateEventCodeError,
-    EventNotFoundError,
-    InvalidEventDataError,
+from app.application.use_cases._event_validation import (
+    normalize_and_validate_event_fields,
 )
+from app.domain.entities.event import Event
+from app.domain.exceptions.event import DuplicateEventCodeError, EventNotFoundError
 
 
 @dataclass(frozen=True, slots=True)
@@ -39,48 +38,35 @@ class UpdateEvent:
         self._clock = clock
 
     async def execute(self, data: UpdateEventInput) -> Event:
-
-        existing = await self._event_repository.get_by_id(
-                data.event_id
-            )
-
+        """Validate updated event details, check code uniqueness, and persist."""
+        existing = await self._event_repository.get_by_id(data.event_id)
         if existing is None:
-                raise EventNotFoundError()
+            raise EventNotFoundError()
 
-        event_code = data.event_code.strip().upper()
-
-        if data.ticket_price < 0:
-            raise InvalidEventDataError("Ticket price cannot be negative.")
-
-        if data.seats_available < 0:
-            raise InvalidEventDataError("Available seats cannot be negative.")
-
-        if data.date_time.utcoffset() is None:
-            raise InvalidEventDataError("Event date must include a timezone.")
-
-        if data.date_time <= self._clock.now():
-            raise InvalidEventDataError("Event date must be in the future.")
-
-        event_with_code = await self._event_repository.get_by_code(
-            event_code
+        event_code, name, venue, category = normalize_and_validate_event_fields(
+            event_code=data.event_code,
+            name=data.name,
+            venue=data.venue,
+            category=data.category,
+            date_time=data.date_time,
+            ticket_price=data.ticket_price,
+            seats_available=data.seats_available,
+            now=self._clock.now(),
         )
 
-        if (
-            event_with_code is not None
-            and event_with_code.id != data.event_id
-        ):
+        event_with_code = await self._event_repository.get_by_code(event_code)
+        if event_with_code is not None and event_with_code.id != data.event_id:
             raise DuplicateEventCodeError()
 
         updated_event = Event(
             id=existing.id,
             event_code=event_code,
-            name=data.name.strip(),
-            venue=data.venue.strip(),
-            category=data.category.strip(),
+            name=name,
+            venue=venue,
+            category=category,
             date_time=data.date_time,
             ticket_price=data.ticket_price,
             seats_available=data.seats_available,
             created_at=existing.created_at,
         )
-
         return await self._event_repository.update(updated_event)
