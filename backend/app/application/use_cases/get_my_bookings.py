@@ -12,4 +12,4 @@ class GetMyBookings:
 
     async def execute(self, user_id: UUID) -> list[Booking]:
         """Return all bookings owned by user_id."""
-        raise NotImplementedError
+        return await self._booking_repository.list_by_user(user_id)

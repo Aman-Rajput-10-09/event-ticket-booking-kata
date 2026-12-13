@@ -74,23 +74,23 @@
 ## Phase 3: Ticket Booking, Seat Inventory & Cancellation (Booking Domain)
 
 ### 3.1 Domain & Application Layer (TDD: Unit Tests First)
-- [ ] Define `Booking` domain entity (`id`, `user_id`, `event_id`, `tickets`, `total_price`, `booked_at`, `status`: `confirmed` | `cancelled`) and domain exceptions (`InsufficientSeatsError`, `PastEventBookingError`, `InvalidTicketCountError`, `BookingNotFoundError`, `UnauthorizedCancellationError`, `BookingAlreadyCancelledError`, `PastEventCancellationError`)
-- [ ] Define `IBookingRepository` and transaction/unit-of-work boundary
-- [ ] **Red → Green → Refactor:** `BookTickets` use case
-  - [ ] Reject non-integer, zero, or negative ticket counts (`tickets < 1`)
-  - [ ] Reject `tickets > event.seats_available` (verify `seats_available` remains unchanged)
-  - [ ] Reject booking for past events (`event.date_time <= clock.now()`)
-  - [ ] Compute `total_price = event.ticket_price * tickets` (snapshot price at booking time)
-  - [ ] Decrement `event.seats_available` by `tickets` and set `status = "confirmed"`
-- [ ] **Red → Green → Refactor:** `AddSeats` use case (Admin only)
-  - [ ] Reject `seats < 1` or non-integer values
-  - [ ] Increment `event.seats_available`
-- [ ] **Red → Green → Refactor:** `GetMyBookings` & `CancelBooking` use cases
-  - [ ] `GetMyBookings`: return only the requesting user's bookings
-  - [ ] `CancelBooking`: reject if requester $\neq$ `booking.user_id`
-  - [ ] `CancelBooking`: reject if event has already started (`event.date_time <= clock.now()`)
-  - [ ] `CancelBooking`: reject if `booking.status == "cancelled"` (no double-refund of seats)
-  - [ ] `CancelBooking`: set `status = "cancelled"` and return `booking.tickets` to `event.seats_available`
+- [x] Define `Booking` domain entity (`id`, `user_id`, `event_id`, `tickets`, `total_price`, `booked_at`, `status`: `confirmed` | `cancelled`) and domain exceptions (`InsufficientSeatsError`, `PastEventBookingError`, `InvalidTicketCountError`, `BookingNotFoundError`, `UnauthorizedCancellationError`, `BookingAlreadyCancelledError`, `PastEventCancellationError`)
+- [x] Define `IBookingRepository` and transaction/unit-of-work boundary
+- [ ] **Red → Green → Refactor:** `BookTickets` use case *(Green complete; Refactor pending)*
+  - [x] Reject non-integer, zero, or negative ticket counts (`tickets < 1`)
+  - [x] Reject `tickets > event.seats_available` (verify `seats_available` remains unchanged)
+  - [x] Reject booking for past events (`event.date_time <= clock.now()`)
+  - [x] Compute `total_price = event.ticket_price * tickets` (snapshot price at booking time)
+  - [x] Decrement `event.seats_available` by `tickets` and set `status = "confirmed"`
+- [ ] **Red → Green → Refactor:** `AddSeats` use case (Admin only) *(Green complete; Refactor pending)*
+  - [x] Reject `seats < 1` or non-integer values
+  - [x] Increment `event.seats_available`
+- [ ] **Red → Green → Refactor:** `GetMyBookings` & `CancelBooking` use cases *(Green complete; Refactor pending)*
+  - [x] `GetMyBookings`: return only the requesting user's bookings
+  - [x] `CancelBooking`: reject if requester $\neq$ `booking.user_id`
+  - [x] `CancelBooking`: reject if event has already started (`event.date_time <= clock.now()`)
+  - [x] `CancelBooking`: reject if `booking.status == "cancelled"` (no double-refund of seats)
+  - [x] `CancelBooking`: set `status = "cancelled"` and return `booking.tickets` to `event.seats_available`
 
 ### 3.2 Infrastructure & Presentation Layer (TDD: Integration Tests First)
 - [ ] Create `BookingModel` (SQLAlchemy, FKs to `users` and `events`, `Numeric(10, 2)` for `total_price`, `status` enum/string) and generate + apply Alembic migration
