@@ -45,6 +45,10 @@ class PostgresEventRepository(IEventRepository):
 
         return self._to_entity(model)
 
+    async def get_by_id_for_update(self, event_id: UUID) -> Event | None:
+        """Return an event locked for update within an active transaction."""
+        raise NotImplementedError
+
     async def get_by_code(self, event_code: str) -> Event | None:
         """Return an event matching the given event code, or None if not found."""
         statement = select(EventModel).where(
