@@ -2,6 +2,9 @@
 
 A full-stack Event Ticket Booking System built with **FastAPI**, **Async SQLAlchemy**, **PostgreSQL**, and **React (Vite + Tailwind CSS)** following **Clean Architecture**, **SOLID** principles, and strict **Test-Driven Development (Red → Green → Refactor)**.
 
+- **Live App:** https://event-ticket-booking-kata-frontend.vercel.app/login
+- **Swagger API Docs:** https://event-ticket-booking-kata-backend.vercel.app/docs
+
 ---
 
 ## Table of Contents
@@ -268,12 +271,20 @@ npm run build
 
 ## Screenshots
 
-<!-- Add screenshots of the running application here before final submission:
-- Events Dashboard & Search
-- Booking Flow
-- My Bookings
-- Admin Panel
--->
+### Sign In
+![Sign In](screenshots/login.png)
+
+### Create Account
+![Create Account](screenshots/register.png)
+
+### Events Dashboard & Search
+![Events Dashboard & Search](screenshots/events.png)
+
+### My Bookings
+![My Bookings](screenshots/bookings.png)
+
+### Swagger API Docs
+![Swagger API Docs](screenshots/swagger-docs.png)
 
 ---
 
