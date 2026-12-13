@@ -3,6 +3,15 @@ from fastapi.responses import JSONResponse
 
 from app.core.config import settings
 from app.domain.exceptions.auth import DuplicateEmailError, InvalidCredentialsError
+from app.domain.exceptions.booking import (
+    BookingAlreadyCancelledError,
+    BookingNotFoundError,
+    InsufficientSeatsError,
+    InvalidTicketCountError,
+    PastEventBookingError,
+    PastEventCancellationError,
+    UnauthorizedCancellationError,
+)
 from app.domain.exceptions.event import (
     DuplicateEventCodeError,
     EventNotFoundError,
@@ -70,6 +79,27 @@ def create_app() -> FastAPI:
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             content={"detail": str(exc)},
         )
+
+    booking_error_status_map: dict[type[Exception], int] = {
+        InvalidTicketCountError: status.HTTP_422_UNPROCESSABLE_CONTENT,
+        BookingNotFoundError: status.HTTP_404_NOT_FOUND,
+        UnauthorizedCancellationError: status.HTTP_403_FORBIDDEN,
+        PastEventBookingError: status.HTTP_400_BAD_REQUEST,
+        PastEventCancellationError: status.HTTP_400_BAD_REQUEST,
+        InsufficientSeatsError: status.HTTP_409_CONFLICT,
+        BookingAlreadyCancelledError: status.HTTP_409_CONFLICT,
+    }
+    for exc_type, code in booking_error_status_map.items():
+        def _make_handler(http_status: int):
+            async def _handler(_: Request, exc: Exception) -> JSONResponse:
+                return JSONResponse(
+                    status_code=http_status,
+                    content={"detail": str(exc)},
+                )
+
+            return _handler
+
+        app.add_exception_handler(exc_type, _make_handler(code))
 
     @app.get("/health", tags=["Health"])
     async def health_check() -> dict[str, str]:

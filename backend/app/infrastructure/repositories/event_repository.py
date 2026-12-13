@@ -18,8 +18,13 @@ from app.infrastructure.db.models.event import EventModel
 class PostgresEventRepository(IEventRepository):
     """PostgreSQL implementation of IEventRepository using AsyncSession."""
 
-    def __init__(self, session: AsyncSession) -> None:
+    def __init__(
+        self,
+        session: AsyncSession,
+        autocommit: bool = True,
+    ) -> None:
         self._session = session
+        self._autocommit = autocommit
 
     @staticmethod
     def _to_entity(model: EventModel) -> Event:
@@ -36,6 +41,23 @@ class PostgresEventRepository(IEventRepository):
             created_at=model.created_at,
         )
 
+    async def _persist(self) -> None:
+        """Persist changes according to transaction ownership."""
+        try:
+            if self._autocommit:
+                await self._session.commit()
+            else:
+                await self._session.flush()
+
+        except IntegrityError as exc:
+            if self._autocommit:
+                await self._session.rollback()
+
+            if "ix_events_event_code" in str(exc.orig):
+                raise DuplicateEventCodeError() from exc
+
+            raise
+
     async def get_by_id(self, event_id: UUID) -> Event | None:
         """Return an event matching the given ID, or None if not found."""
         model = await self._session.get(EventModel, event_id)
@@ -45,9 +67,24 @@ class PostgresEventRepository(IEventRepository):
 
         return self._to_entity(model)
 
-    async def get_by_id_for_update(self, event_id: UUID) -> Event | None:
+    async def get_by_id_for_update(
+        self, event_id: UUID
+    ) -> Event | None:
         """Return an event locked for update within an active transaction."""
-        raise NotImplementedError
+        statement = (
+            select(EventModel)
+            .where(EventModel.id == event_id)
+            .with_for_update()
+            .execution_options(populate_existing=True)
+        )
+
+        result = await self._session.execute(statement)
+        model = result.scalar_one_or_none()
+
+        if model is None:
+            return None
+
+        return self._to_entity(model)
 
     async def get_by_code(self, event_code: str) -> Event | None:
         """Return an event matching the given event code, or None if not found."""
@@ -79,16 +116,7 @@ class PostgresEventRepository(IEventRepository):
 
         self._session.add(model)
 
-        try:
-            await self._session.commit()
-        except IntegrityError as exc:
-            await self._session.rollback()
-
-            if "ix_events_event_code" in str(exc.orig):
-                raise DuplicateEventCodeError() from exc
-
-            raise
-
+        await self._persist()
         await self._session.refresh(model)
 
         return self._to_entity(model)
@@ -181,16 +209,7 @@ class PostgresEventRepository(IEventRepository):
         model.ticket_price = event.ticket_price
         model.seats_available = event.seats_available
 
-        try:
-            await self._session.commit()
-        except IntegrityError as exc:
-            await self._session.rollback()
-
-            if "ix_events_event_code" in str(exc.orig):
-                raise DuplicateEventCodeError() from exc
-
-            raise
-
+        await self._persist()
         await self._session.refresh(model)
 
         return self._to_entity(model)
@@ -203,4 +222,4 @@ class PostgresEventRepository(IEventRepository):
             raise EventNotFoundError()
 
         await self._session.delete(model)
-        await self._session.commit()
+        await self._persist()

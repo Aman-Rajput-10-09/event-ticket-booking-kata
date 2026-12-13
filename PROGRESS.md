@@ -93,14 +93,14 @@
   - [x] `CancelBooking`: set `status = "cancelled"` and return `booking.tickets` to `event.seats_available`
 
 ### 3.2 Infrastructure & Presentation Layer (TDD: Integration Tests First)
-- [ ] Create `BookingModel` (SQLAlchemy, FKs to `users` and `events`, `Numeric(10, 2)` for `total_price`, `status` enum/string) and generate + apply Alembic migration
-- [ ] Implement `PostgresBookingRepository` with **row-level locking (`SELECT ... FOR UPDATE`)** inside async DB transactions for `book`, `add-seats`, and `cancel`
-- [ ] **Red → Green → Refactor:** Protected Booking endpoints
-  - [ ] `POST /api/events/:id/book` (validates whole number $\ge 1$, concurrency-safe seat decrement, `400`/`409`/`422` errors leave `seats_available` unchanged)
-  - [ ] `POST /api/events/:id/add-seats` (Admin only — `401`/`403`/`404`/`422`)
-  - [ ] `GET /api/bookings/me` (user sees only their own bookings; price stays snapshotted even if admin later edits event price)
-  - [ ] `POST /api/bookings/:id/cancel` (owner-only `403`, before-event-start `400`, no double-cancel `400`/`409`, seats restored)
-- [ ] Add concurrency integration test (e.g., two parallel booking requests competing for limited seats)
+- [x] Create `BookingModel` (SQLAlchemy, FKs to `users` and `events`, `Numeric(10, 2)` for `total_price`, `status` enum/string) and generate + apply Alembic migration
+- [x] Implement `PostgresBookingRepository` with **row-level locking (`SELECT ... FOR UPDATE`)** inside async DB transactions for `book`, `add-seats`, and `cancel`
+- [x] **Red → Green → Refactor:** Protected Booking endpoints
+  - [x] `POST /api/events/:id/book` (validates whole number $\ge 1$, concurrency-safe seat decrement, `400`/`409`/`422` errors leave `seats_available` unchanged)
+  - [x] `POST /api/events/:id/add-seats` (Admin only — `401`/`403`/`404`/`422`)
+  - [x] `GET /api/bookings/me` (user sees only their own bookings; price stays snapshotted even if admin later edits event price)
+  - [x] `POST /api/bookings/:id/cancel` (owner-only `403`, before-event-start `400`, no double-cancel `400`/`409`, seats restored)
+- [x] Add concurrency integration test (e.g., two parallel booking requests competing for limited seats)
 
 ---
 

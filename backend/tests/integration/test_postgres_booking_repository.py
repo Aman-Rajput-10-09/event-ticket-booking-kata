@@ -307,6 +307,10 @@ async def test_cancel_booking_rolls_back_status_when_second_write_fails(
         await uow.bookings.create(booking)
         await uow.commit()
 
+    # Release any implicit read transaction on db_session (e.g. from refresh())
+    # so ALTER TABLE can acquire ACCESS EXCLUSIVE lock without blocking.
+    await db_session.rollback()
+
     # Force a real PostgreSQL CHECK constraint failure on the second write (events.update)
     # when cancellation attempts to restore seats_available from 8 to 10.
     async with _session_factory(db_session)() as ddl_session:

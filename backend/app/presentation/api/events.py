@@ -3,7 +3,9 @@ from decimal import Decimal
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.application.use_cases.create_event import (
     CreateEvent,
@@ -20,6 +22,7 @@ from app.application.use_cases.update_event import (
     UpdateEventInput,
 )
 from app.domain.entities.user import User
+from app.infrastructure.db.session import get_db_session
 from app.presentation.dependencies.auth import get_current_user, require_admin
 from app.presentation.dependencies.events import (
     get_create_event_use_case,
@@ -151,7 +154,26 @@ async def update_event(
 async def delete_event(
     event_id: UUID,
     use_case: Annotated[DeleteEvent, Depends(get_delete_event_use_case)],
+    session: Annotated[AsyncSession, Depends(get_db_session)],
     _: Annotated[User, Depends(require_admin)],
 ) -> None:
     """Delete an existing event (Admin only)."""
-    await use_case.execute(event_id)
+    try:
+        await use_case.execute(event_id)
+    except IntegrityError as exc:
+        await session.rollback()
+        orig = exc.orig
+        constraint_name = getattr(orig, "constraint_name", None) or getattr(
+            getattr(orig, "__cause__", None),
+            "constraint_name",
+            None,
+        )
+        if (
+            constraint_name == "bookings_event_id_fkey"
+            or "bookings_event_id_fkey" in str(orig)
+        ):
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="Cannot delete event with existing bookings.",
+            ) from exc
+        raise
