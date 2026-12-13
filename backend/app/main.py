@@ -3,7 +3,13 @@ from fastapi.responses import JSONResponse
 
 from app.core.config import settings
 from app.domain.exceptions.auth import DuplicateEmailError, InvalidCredentialsError
+from app.domain.exceptions.event import (
+    DuplicateEventCodeError,
+    EventNotFoundError,
+    InvalidEventDataError,
+)
 from app.presentation.api.auth import router as auth_router
+from app.presentation.api.events import router as events_router
 
 
 def create_app() -> FastAPI:
@@ -34,11 +40,42 @@ def create_app() -> FastAPI:
             headers={"WWW-Authenticate": "Bearer"},
         )
 
+    @app.exception_handler(DuplicateEventCodeError)
+    async def duplicate_event_code_handler(
+        _: Request,
+        exc: DuplicateEventCodeError,
+    ) -> JSONResponse:
+        return JSONResponse(
+            status_code=status.HTTP_409_CONFLICT,
+            content={"detail": str(exc)},
+        )
+
+    @app.exception_handler(EventNotFoundError)
+    async def event_not_found_handler(
+        _: Request,
+        exc: EventNotFoundError,
+    ) -> JSONResponse:
+        return JSONResponse(
+            status_code=status.HTTP_404_NOT_FOUND,
+            content={"detail": str(exc)},
+        )
+
+    @app.exception_handler(InvalidEventDataError)
+    async def invalid_event_data_handler(
+        _: Request,
+        exc: InvalidEventDataError,
+    ) -> JSONResponse:
+        return JSONResponse(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            content={"detail": str(exc)},
+        )
+
     @app.get("/health", tags=["Health"])
     async def health_check() -> dict[str, str]:
         return {"status": "ok"}
 
     app.include_router(auth_router)
+    app.include_router(events_router)
 
     return app
 
