@@ -9,6 +9,7 @@ from app.domain.exceptions.event import (
     InvalidEventDataError,
 )
 from app.presentation.api.auth import router as auth_router
+from app.presentation.api.bookings import router as bookings_router
 from app.presentation.api.events import router as events_router
 
 
@@ -76,6 +77,7 @@ def create_app() -> FastAPI:
 
     app.include_router(auth_router)
     app.include_router(events_router)
+    app.include_router(bookings_router)
 
     return app
 
